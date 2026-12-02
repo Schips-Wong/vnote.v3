@@ -11,15 +11,16 @@ class ViewWindow;
 class OutlineViewer;
 class Event;
 
-// A standalone top-level window holding a ViewWindow and the outline of its buffer.
-// It shares the same Buffer with other ViewWindows, so contents are synced automatically.
+// A standalone top-level window hosting a ViewWindow and the outline of its buffer.
 class StandaloneViewWindow : public QWidget {
   Q_OBJECT
 public:
-  // @p_source: the ViewWindow this window is detached from. It is used to inherit
-  // the view mode and position.
-  explicit StandaloneViewWindow(Buffer *p_buffer, ViewWindow *p_source = nullptr,
-                                QWidget *p_parent = nullptr);
+  // Take ownership of @p_win, which should have been detached from its ViewSplit already.
+  explicit StandaloneViewWindow(ViewWindow *p_win, QWidget *p_parent = nullptr);
+
+  // Create a new ViewWindow for @p_buffer and host it in this window. @p_source is used to
+  // inherit the view mode and position of the source ViewWindow.
+  StandaloneViewWindow(Buffer *p_buffer, ViewWindow *p_source, QWidget *p_parent = nullptr);
 
   ~StandaloneViewWindow();
 
@@ -32,6 +33,8 @@ protected:
   void closeEvent(QCloseEvent *p_event) Q_DECL_OVERRIDE;
 
 private:
+  void init();
+
   void setupUI();
 
   void setupSignals();

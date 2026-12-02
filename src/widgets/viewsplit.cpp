@@ -484,6 +484,13 @@ void ViewSplit::updateMenu(QMenu *p_menu) {
         emit openViewWindowInNewWindowRequested(win);
       }
     });
+
+    p_menu->addAction(tr("Move Current Window To New Window"), [this]() {
+      auto win = getCurrentViewWindow();
+      if (win) {
+        emit moveViewWindowToNewWindowRequested(win);
+      }
+    });
   }
 }
 
@@ -543,6 +550,14 @@ void ViewSplit::createContextMenuOnTabBar(QMenu *p_menu, int p_tabIdx) {
     auto win = getViewWindow(p_tabIdx);
     if (win) {
       emit openViewWindowInNewWindowRequested(win);
+    }
+  });
+
+  // Move To New Window.
+  p_menu->addAction(tr("Move To New Window"), [this, p_tabIdx]() {
+    auto win = getViewWindow(p_tabIdx);
+    if (win) {
+      emit moveViewWindowToNewWindowRequested(win);
     }
   });
 

@@ -104,6 +104,8 @@ signals:
 
   void openViewWindowInNewWindowRequested(ViewWindow *p_win);
 
+  void moveViewWindowToNewWindowRequested(ViewWindow *p_win);
+
 protected:
   bool eventFilter(QObject *p_object, QEvent *p_event) Q_DECL_OVERRIDE;
 

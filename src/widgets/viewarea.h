@@ -146,6 +146,9 @@ private slots:
   // Open a standalone top-level window hosting a copy of @p_win's view and outline.
   void openViewWindowInNewWindow(ViewWindow *p_win);
 
+  // Move @p_win out of its ViewSplit and host it in a standalone top-level window.
+  void moveViewWindowToNewWindow(ViewWindow *p_win);
+
   // Close all standalone windows. Return false if any of them refuses to close.
   bool closeStandaloneWindows(bool p_force);
 

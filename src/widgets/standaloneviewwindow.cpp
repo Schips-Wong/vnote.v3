@@ -17,6 +17,18 @@
 
 using namespace vnotex;
 
+StandaloneViewWindow::StandaloneViewWindow(ViewWindow *p_win, QWidget *p_parent)
+    : QWidget(p_parent, Qt::Window) {
+  Q_ASSERT(p_win);
+
+  setAttribute(Qt::WA_DeleteOnClose);
+
+  m_viewWindow = p_win;
+  m_viewWindow->setParent(this);
+
+  init();
+}
+
 StandaloneViewWindow::StandaloneViewWindow(Buffer *p_buffer, ViewWindow *p_source,
                                            QWidget *p_parent)
     : QWidget(p_parent, Qt::Window) {
@@ -24,24 +36,29 @@ StandaloneViewWindow::StandaloneViewWindow(Buffer *p_buffer, ViewWindow *p_sourc
 
   setAttribute(Qt::WA_DeleteOnClose);
 
-  {
-    auto paras = QSharedPointer<FileOpenParameters>::create();
-    // Do not save this window into the main window's session.
-    paras->m_sessionEnabled = false;
+  auto paras = QSharedPointer<FileOpenParameters>::create();
+  // Do not save this window into the main window's session.
+  paras->m_sessionEnabled = false;
 
-    if (p_source) {
-      const auto mode = p_source->getMode();
-      if (mode != ViewWindowMode::Invalid) {
-        paras->m_mode = mode;
-        paras->m_forceMode = true;
-      }
-      paras->m_lineNumber = p_source->getCurrentLineNumber();
+  if (p_source) {
+    const auto mode = p_source->getMode();
+    if (mode != ViewWindowMode::Invalid) {
+      paras->m_mode = mode;
+      paras->m_forceMode = true;
     }
-
-    m_viewWindow = p_buffer->createViewWindow(paras, this);
+    paras->m_lineNumber = p_source->getCurrentLineNumber();
   }
 
+  m_viewWindow = p_buffer->createViewWindow(paras, this);
+
+  init();
+}
+
+void StandaloneViewWindow::init() {
   setupUI();
+
+  // The ViewWindow may be hidden when taken out of its ViewSplit or reparented to the splitter.
+  m_viewWindow->show();
 
   setupSignals();
 

@@ -311,6 +311,8 @@ ViewSplit *ViewArea::createViewSplit(QWidget *p_parent, ID p_viewSplitId) {
           });
   connect(split, &ViewSplit::openViewWindowInNewWindowRequested, this,
           &ViewArea::openViewWindowInNewWindow);
+  connect(split, &ViewSplit::moveViewWindowToNewWindowRequested, this,
+          &ViewArea::moveViewWindowToNewWindow);
   return split;
 }
 
@@ -1445,6 +1447,39 @@ void ViewArea::openViewWindowInNewWindow(ViewWindow *p_win) {
   }
 
   auto win = new StandaloneViewWindow(p_win->getBuffer(), p_win);
+  m_standaloneWindows.append(win);
+  win->show();
+  win->raise();
+  win->activateWindow();
+}
+
+void ViewArea::moveViewWindowToNewWindow(ViewWindow *p_win) {
+  if (!p_win || !p_win->getBuffer()) {
+    return;
+  }
+
+  auto split = p_win->getViewSplit();
+  if (!split) {
+    return;
+  }
+
+  // Reclaim the status widget if it is currently used as the global status widget.
+  if (m_currentStatusWidget && m_currentStatusWidget == p_win->statusWidget()) {
+    emit statusWidgetChanged(nullptr);
+    m_currentStatusWidget = nullptr;
+  }
+  p_win->setStatusWidgetVisible(true);
+
+  split->takeViewWindow(p_win);
+
+  if (split->getViewWindowCount() == 0) {
+    removeViewSplit(split, true);
+  } else {
+    checkCurrentViewWindowChange();
+    emit windowsChanged();
+  }
+
+  auto win = new StandaloneViewWindow(p_win);
   m_standaloneWindows.append(win);
   win->show();
   win->raise();
