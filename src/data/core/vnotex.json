@@ -584,6 +584,8 @@
         "outline_auto_expanded_level" : 6,
         "//comment" : "Add section number in the outline viewer",
         "outline_section_number_enabled" : false,
+        "//comment" : "Position of the outline in the standalone view window (0: Left, 1: Right, 2: Hidden)",
+        "standalone_view_window_outline_position" : 1,
         "//comment" : "Default find options in FindAndReplace",
         "find_and_replace_options" : 16,
         "//comment" : "View order of the notebook selector (enum ViewOrder)",

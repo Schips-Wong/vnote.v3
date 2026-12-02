@@ -1,6 +1,7 @@
 #include "appearancepage.h"
 
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDockWidget>
 #include <QFormLayout>
 #include <QSpinBox>
@@ -48,6 +49,26 @@ void AppearancePage::setupUI() {
   }
 
   {
+    m_standaloneOutlinePositionComboBox = WidgetsFactory::createComboBox(this);
+    m_standaloneOutlinePositionComboBox->setToolTip(
+        tr("Position of the outline in a standalone window (applies to newly opened windows)"));
+
+    m_standaloneOutlinePositionComboBox->addItem(
+        tr("Left"), static_cast<int>(WidgetConfig::OutlinePositionLeft));
+    m_standaloneOutlinePositionComboBox->addItem(
+        tr("Right"), static_cast<int>(WidgetConfig::OutlinePositionRight));
+    m_standaloneOutlinePositionComboBox->addItem(
+        tr("Hidden"), static_cast<int>(WidgetConfig::OutlinePositionHidden));
+
+    const QString label(tr("Standalone window outline position:"));
+    mainLayout->addRow(label, m_standaloneOutlinePositionComboBox);
+    addSearchItem(label, m_standaloneOutlinePositionComboBox->toolTip(),
+                  m_standaloneOutlinePositionComboBox);
+    connect(m_standaloneOutlinePositionComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, &AppearancePage::pageIsChanged);
+  }
+
+  {
     const auto &docks = VNoteX::getInst().getMainWindow()->getDocks();
     Q_ASSERT(!docks.isEmpty());
     m_keepDocksExpandingContentArea.resize(docks.size());
@@ -81,6 +102,13 @@ void AppearancePage::loadInternal() {
   m_toolBarIconSizeSpinBox->setValue(coreConfig.getToolBarIconSize());
 
   {
+    int idx = m_standaloneOutlinePositionComboBox->findData(
+        widgetConfig.getStandaloneViewWindowOutlinePosition());
+    Q_ASSERT(idx != -1);
+    m_standaloneOutlinePositionComboBox->setCurrentIndex(idx);
+  }
+
+  {
     const auto &docks = widgetConfig.getMainWindowKeepDocksExpandingContentArea();
     for (const auto &cb : m_keepDocksExpandingContentArea) {
       if (docks.contains(cb.second)) {
@@ -100,6 +128,9 @@ bool AppearancePage::saveInternal() {
   }
 
   coreConfig.setToolBarIconSize(m_toolBarIconSizeSpinBox->value());
+
+  widgetConfig.setStandaloneViewWindowOutlinePosition(
+      m_standaloneOutlinePositionComboBox->currentData().toInt());
 
   {
     QStringList docks;

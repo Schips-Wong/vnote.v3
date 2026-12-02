@@ -21,6 +21,18 @@ void WidgetConfig::init(const QJsonObject &p_app, const QJsonObject &p_user) {
     }
 
     m_outlineSectionNumberEnabled = READBOOL(QStringLiteral("outline_section_number_enabled"));
+
+    const QString outlinePositionKey =
+        QStringLiteral("standalone_view_window_outline_position");
+    if (isUndefinedKey(appObj, userObj, outlinePositionKey)) {
+      m_standaloneViewWindowOutlinePosition = OutlinePositionRight;
+    } else {
+      m_standaloneViewWindowOutlinePosition = READINT(outlinePositionKey);
+      if (m_standaloneViewWindowOutlinePosition < OutlinePositionLeft
+          || m_standaloneViewWindowOutlinePosition > OutlinePositionHidden) {
+        m_standaloneViewWindowOutlinePosition = OutlinePositionRight;
+      }
+    }
   }
 
   m_findAndReplaceOptions =
@@ -64,6 +76,9 @@ QJsonObject WidgetConfig::toJson() const {
   obj[QStringLiteral("outline_auto_expanded_level")] = m_outlineAutoExpandedLevel;
   obj[QStringLiteral("outline_section_number_enabled")] = m_outlineSectionNumberEnabled;
 
+  obj[QStringLiteral("standalone_view_window_outline_position")] =
+      m_standaloneViewWindowOutlinePosition;
+
   obj[QStringLiteral("find_and_replace_options")] = static_cast<int>(m_findAndReplaceOptions);
 
   obj[QStringLiteral("notebook_selector_view_order")] = m_notebookSelectorViewOrder;
@@ -102,6 +117,14 @@ bool WidgetConfig::getOutlineSectionNumberEnabled() const { return m_outlineSect
 
 void WidgetConfig::setOutlineSectionNumberEnabled(bool p_enabled) {
   updateConfig(m_outlineSectionNumberEnabled, p_enabled, this);
+}
+
+int WidgetConfig::getStandaloneViewWindowOutlinePosition() const {
+  return m_standaloneViewWindowOutlinePosition;
+}
+
+void WidgetConfig::setStandaloneViewWindowOutlinePosition(int p_position) {
+  updateConfig(m_standaloneViewWindowOutlinePosition, p_position, this);
 }
 
 FindOptions WidgetConfig::getFindAndReplaceOptions() const { return m_findAndReplaceOptions; }

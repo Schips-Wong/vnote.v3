@@ -13,6 +13,7 @@
 #include <core/fileopenparameters.h>
 #include <core/notebookmgr.h>
 #include <core/vnotex.h>
+#include <core/widgetconfig.h>
 #include <notebook/node.h>
 
 using namespace vnotex;
@@ -82,20 +83,40 @@ void StandaloneViewWindow::setupUI() {
   auto splitter = new QSplitter(Qt::Horizontal, this);
   layout->addWidget(splitter);
 
-  splitter->addWidget(m_viewWindow);
-  splitter->setStretchFactor(0, 1);
-
-  auto provider = m_viewWindow->getOutlineProvider();
-  if (provider) {
-    m_outlineViewer = new OutlineViewer(tr("Outline"), this);
-    m_outlineViewer->setOutlineProvider(provider);
-    m_outlineViewer->setMinimumWidth(120);
-    splitter->addWidget(m_outlineViewer);
-    splitter->setStretchFactor(1, 0);
-    splitter->setSizes(QList<int>() << 650 << 250);
-
-    connect(m_outlineViewer, &OutlineViewer::focusViewArea, m_viewWindow,
+  auto createOutlineViewer = [this](const QSharedPointer<OutlineProvider> &p_provider) {
+    auto viewer = new OutlineViewer(tr("Outline"), this);
+    viewer->setOutlineProvider(p_provider);
+    viewer->setMinimumWidth(120);
+    connect(viewer, &OutlineViewer::focusViewArea, m_viewWindow,
             [this]() { m_viewWindow->setFocus(); });
+    return viewer;
+  };
+
+  const auto provider = m_viewWindow->getOutlineProvider();
+  const int outlinePosition =
+      ConfigMgr::getInst().getWidgetConfig().getStandaloneViewWindowOutlinePosition();
+  const bool showOutline =
+      !provider.isNull() && outlinePosition != WidgetConfig::OutlinePositionHidden;
+  const bool outlineOnLeft =
+      showOutline && outlinePosition == WidgetConfig::OutlinePositionLeft;
+
+  if (outlineOnLeft) {
+    m_outlineViewer = createOutlineViewer(provider);
+    splitter->addWidget(m_outlineViewer);
+    splitter->addWidget(m_viewWindow);
+    splitter->setStretchFactor(0, 0);
+    splitter->setStretchFactor(1, 1);
+    splitter->setSizes(QList<int>() << 250 << 650);
+  } else {
+    splitter->addWidget(m_viewWindow);
+    splitter->setStretchFactor(0, 1);
+
+    if (showOutline) {
+      m_outlineViewer = createOutlineViewer(provider);
+      splitter->addWidget(m_outlineViewer);
+      splitter->setStretchFactor(1, 0);
+      splitter->setSizes(QList<int>() << 650 << 250);
+    }
   }
 }
 

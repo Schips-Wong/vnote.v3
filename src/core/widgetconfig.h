@@ -10,6 +10,12 @@
 namespace vnotex {
 class WidgetConfig : public IConfig {
 public:
+  enum OutlinePosition {
+    OutlinePositionLeft = 0,
+    OutlinePositionRight = 1,
+    OutlinePositionHidden = 2
+  };
+
   WidgetConfig(ConfigMgr *p_mgr, IConfig *p_topConfig);
 
   void init(const QJsonObject &p_app, const QJsonObject &p_user) Q_DECL_OVERRIDE;
@@ -21,6 +27,9 @@ public:
 
   bool getOutlineSectionNumberEnabled() const;
   void setOutlineSectionNumberEnabled(bool p_enabled);
+
+  int getStandaloneViewWindowOutlinePosition() const;
+  void setStandaloneViewWindowOutlinePosition(int p_position);
 
   FindOptions getFindAndReplaceOptions() const;
   void setFindAndReplaceOptions(FindOptions p_options);
@@ -73,6 +82,8 @@ private:
   int m_outlineAutoExpandedLevel = 6;
 
   bool m_outlineSectionNumberEnabled = false;
+
+  int m_standaloneViewWindowOutlinePosition = OutlinePositionRight;
 
   FindOptions m_findAndReplaceOptions = FindOption::FindNone;
 

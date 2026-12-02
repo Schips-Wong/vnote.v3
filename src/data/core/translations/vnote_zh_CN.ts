@@ -113,6 +113,31 @@
         <translation>扩展内容区时保留的停靠部件:</translation>
     </message>
     <message>
+        <location filename="../../../widgets/dialogs/settings/appearancepage.cpp" line="53"/>
+        <source>Position of the outline in a standalone window (applies to newly opened windows)</source>
+        <translation>独立窗口中大纲的位置（仅对新打开的窗口生效）</translation>
+    </message>
+    <message>
+        <location filename="../../../widgets/dialogs/settings/appearancepage.cpp" line="63"/>
+        <source>Standalone window outline position:</source>
+        <translation>独立窗口大纲位置:</translation>
+    </message>
+    <message>
+        <location filename="../../../widgets/dialogs/settings/appearancepage.cpp" line="56"/>
+        <source>Left</source>
+        <translation>左侧</translation>
+    </message>
+    <message>
+        <location filename="../../../widgets/dialogs/settings/appearancepage.cpp" line="58"/>
+        <source>Right</source>
+        <translation>右侧</translation>
+    </message>
+    <message>
+        <location filename="../../../widgets/dialogs/settings/appearancepage.cpp" line="60"/>
+        <source>Hidden</source>
+        <translation>隐藏</translation>
+    </message>
+    <message>
         <source>Keep dock widgets when expanding content area:</source>
         <translation type="vanished">扩展内容区时保留停靠部件:</translation>
     </message>

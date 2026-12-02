@@ -7,6 +7,7 @@
 #include <QVector>
 
 class QCheckBox;
+class QComboBox;
 class QSpinBox;
 
 namespace vnotex {
@@ -28,6 +29,8 @@ private:
   QCheckBox *m_systemTitleBarCheckBox = nullptr;
 
   QSpinBox *m_toolBarIconSizeSpinBox = nullptr;
+
+  QComboBox *m_standaloneOutlinePositionComboBox = nullptr;
 
   // <CheckBox, ObjectName>.
   QVector<QPair<QCheckBox *, QString>> m_keepDocksExpandingContentArea;
