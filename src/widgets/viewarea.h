@@ -1,6 +1,7 @@
 #ifndef VIEWAREA_H
 #define VIEWAREA_H
 
+#include <QPointer>
 #include <QSharedPointer>
 #include <QWidget>
 
@@ -18,6 +19,7 @@ class QSplitter;
 namespace vnotex {
 class Buffer;
 class ViewWindow;
+class StandaloneViewWindow;
 class Event;
 class Notebook;
 struct FileOpenParameters;
@@ -141,6 +143,12 @@ private slots:
 
   void moveViewWindowOneSplit(ViewSplit *p_split, ViewWindow *p_win, Direction p_direction);
 
+  // Open a standalone top-level window hosting a copy of @p_win's view and outline.
+  void openViewWindowInNewWindow(ViewWindow *p_win);
+
+  // Close all standalone windows. Return false if any of them refuses to close.
+  bool closeStandaloneWindows(bool p_force);
+
   void closeFile(const QString &p_filePath, const QSharedPointer<Event> &p_event);
 
 private:
@@ -235,6 +243,9 @@ private:
   QWidget *m_sceneWidget = nullptr;
 
   QVector<ViewSplit *> m_splits;
+
+  // Standalone windows created from ViewWindows. Managed here to release them on destruction.
+  QVector<QPointer<StandaloneViewWindow>> m_standaloneWindows;
 
   QVector<QSharedPointer<ViewWorkspace>> m_workspaces;
 

@@ -36,6 +36,7 @@
 #include "mainwindow.h"
 #include "messageboxhelper.h"
 #include "propertydefs.h"
+#include "standaloneviewwindow.h"
 #include "viewwindow.h"
 
 using namespace vnotex;
@@ -62,6 +63,9 @@ ViewArea::ViewArea(QWidget *p_parent)
             }
 
             bool ret = close(false);
+            if (ret) {
+              ret = closeStandaloneWindows(false);
+            }
             if (!ret) {
               p_event->m_response = false;
               p_event->m_handled = true;
@@ -74,7 +78,10 @@ ViewArea::ViewArea(QWidget *p_parent)
     }
   });
 
-  connect(mainWindow, &MainWindow::mainWindowClosedOnQuit, this, [this]() { close(true); });
+  connect(mainWindow, &MainWindow::mainWindowClosedOnQuit, this, [this]() {
+    close(true);
+    closeStandaloneWindows(true);
+  });
 
   connect(mainWindow, &MainWindow::mainWindowStarted, this, &ViewArea::loadSession);
 
@@ -123,6 +130,12 @@ ViewArea::ViewArea(QWidget *p_parent)
 }
 
 ViewArea::~ViewArea() {
+  // Standalone windows are not part of the splits. Destroy them before releasing the buffers.
+  for (auto &win : m_standaloneWindows) {
+    delete win.data();
+  }
+  m_standaloneWindows.clear();
+
   // All splits/workspaces/windows should be released during close() before destruction.
   Q_ASSERT(m_splits.isEmpty() && m_currentSplit == nullptr);
   Q_ASSERT(m_workspaces.isEmpty());
@@ -296,6 +309,8 @@ ViewSplit *ViewArea::createViewSplit(QWidget *p_parent, ID p_viewSplitId) {
             moveViewWindowOneSplit(p_split, p_win, p_direction);
             emit windowsChanged();
           });
+  connect(split, &ViewSplit::openViewWindowInNewWindowRequested, this,
+          &ViewArea::openViewWindowInNewWindow);
   return split;
 }
 
@@ -1422,6 +1437,27 @@ void ViewArea::flashViewSplit(ViewSplit *p_split) {
   QTimer::singleShot(1000, tabBar, [tabBar]() {
     WidgetUtils::setPropertyDynamically(tabBar, PropertyDefs::c_viewSplitFlash, false);
   });
+}
+
+void ViewArea::openViewWindowInNewWindow(ViewWindow *p_win) {
+  if (!p_win || !p_win->getBuffer()) {
+    return;
+  }
+
+  auto win = new StandaloneViewWindow(p_win->getBuffer(), p_win);
+  m_standaloneWindows.append(win);
+  win->show();
+  win->raise();
+  win->activateWindow();
+}
+
+bool ViewArea::closeStandaloneWindows(bool p_force) {
+  for (auto &win : m_standaloneWindows) {
+    if (win && !win->closeWindow(p_force)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 void ViewArea::moveViewWindowOneSplit(ViewSplit *p_split, ViewWindow *p_win,

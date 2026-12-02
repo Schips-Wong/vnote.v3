@@ -474,6 +474,17 @@ void ViewSplit::updateMenu(QMenu *p_menu) {
     WidgetUtils::addActionShortcutText(act,
                                        coreConfig.getShortcut(CoreConfig::RemoveSplitAndWorkspace));
   }
+
+  // Window.
+  {
+    p_menu->addSection(tr("Window"));
+    p_menu->addAction(tr("Open Current Window In New Window"), [this]() {
+      auto win = getCurrentViewWindow();
+      if (win) {
+        emit openViewWindowInNewWindowRequested(win);
+      }
+    });
+  }
 }
 
 void ViewSplit::createContextMenuOnTabBar(QMenu *p_menu, int p_tabIdx) {
@@ -524,6 +535,16 @@ void ViewSplit::createContextMenuOnTabBar(QMenu *p_menu, int p_tabIdx) {
     WidgetUtils::addActionShortcutText(
         closeTabAct, coreConfig.getShortcut(CoreConfig::Shortcut::CloseTabsToTheRight));
   }
+
+  p_menu->addSeparator();
+
+  // Open In New Window.
+  p_menu->addAction(tr("Open In New Window"), [this, p_tabIdx]() {
+    auto win = getViewWindow(p_tabIdx);
+    if (win) {
+      emit openViewWindowInNewWindowRequested(win);
+    }
+  });
 
   p_menu->addSeparator();
 

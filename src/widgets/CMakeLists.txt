@@ -113,6 +113,7 @@ target_sources(vnote PRIVATE
     searchpanel.cpp searchpanel.h
     simplesegmenthighlighter.cpp simplesegmenthighlighter.h
     snippetpanel.cpp snippetpanel.h
+    standaloneviewwindow.cpp standaloneviewwindow.h
     statusbarhelper.cpp statusbarhelper.h
     styleditemdelegate.cpp styleditemdelegate.h
     systemtrayhelper.cpp systemtrayhelper.h

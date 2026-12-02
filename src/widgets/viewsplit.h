@@ -102,6 +102,8 @@ signals:
   void moveViewWindowOneSplitRequested(ViewSplit *p_split, ViewWindow *p_win,
                                        Direction p_direction);
 
+  void openViewWindowInNewWindowRequested(ViewWindow *p_win);
+
 protected:
   bool eventFilter(QObject *p_object, QEvent *p_event) Q_DECL_OVERRIDE;
 
