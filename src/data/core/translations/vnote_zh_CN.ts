@@ -5723,6 +5723,21 @@ Description: %3</source>
         <translation>移除拆分和工作空间</translation>
     </message>
     <message>
+        <location filename="../../../widgets/viewsplit.cpp" line="480"/>
+        <source>Window</source>
+        <translation>窗口</translation>
+    </message>
+    <message>
+        <location filename="../../../widgets/viewsplit.cpp" line="481"/>
+        <source>Open Current Window In New Window</source>
+        <translation>在独立窗口中打开当前笔记</translation>
+    </message>
+    <message>
+        <location filename="../../../widgets/viewsplit.cpp" line="488"/>
+        <source>Move Current Window To New Window</source>
+        <translation>移动当前笔记到独立窗口中</translation>
+    </message>
+    <message>
         <location filename="../../../widgets/viewsplit.cpp" line="556"/>
         <source>Close Tab</source>
         <translation>关闭标签页</translation>
@@ -5746,6 +5761,16 @@ Description: %3</source>
         <location filename="../../../widgets/viewsplit.cpp" line="596"/>
         <source>Close Tabs To The Right</source>
         <translation>关闭右侧标签页</translation>
+    </message>
+    <message>
+        <location filename="../../../widgets/viewsplit.cpp" line="549"/>
+        <source>Open In New Window</source>
+        <translation>在独立窗口中打开</translation>
+    </message>
+    <message>
+        <location filename="../../../widgets/viewsplit.cpp" line="557"/>
+        <source>Move To New Window</source>
+        <translation>移动到独立窗口中</translation>
     </message>
     <message>
         <location filename="../../../widgets/viewsplit.cpp" line="607"/>
@@ -5801,6 +5826,19 @@ Description: %3</source>
         <location filename="../../../widgets/viewsplit.cpp" line="716"/>
         <source>Move One Split Down</source>
         <translation>向下移动一个拆分</translation>
+    </message>
+</context>
+<context>
+    <name>vnotex::StandaloneViewWindow</name>
+    <message>
+        <location filename="../../../widgets/standaloneviewwindow.cpp" line="85"/>
+        <source>Outline</source>
+        <translation>大纲</translation>
+    </message>
+    <message>
+        <location filename="../../../widgets/standaloneviewwindow.cpp" line="139"/>
+        <source>%1 - %2</source>
+        <translation>%1 - %2</translation>
     </message>
 </context>
 <context>
