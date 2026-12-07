@@ -224,6 +224,7 @@
                 "TypeImage" : "",
                 "TypeTable" : "Ctrl+/",
                 "TypeMark" : "Ctrl+G, M",
+                "TypeSummary" : "Ctrl+H",
                 "Outline" : "Ctrl+G, O",
                 "AltPaste" : "Ctrl+Shift+V",
                 "FindAndReplace" : "Ctrl+F",

@@ -267,6 +267,12 @@ QAction *ViewWindowToolBarHelper::addAction(QToolBar *p_tb, Action p_action) {
     addActionShortcut(act, editorConfig.getShortcut(Shortcut::TypeMark), viewWindow);
     break;
 
+  case Action::TypeSummary:
+    act = p_tb->addAction(ToolBarHelper::generateIcon("type_summary_editor.svg"),
+                          ViewWindow::tr("Summary"));
+    addActionShortcut(act, editorConfig.getShortcut(Shortcut::TypeSummary), viewWindow);
+    break;
+
   case Action::Attachment: {
     act = p_tb->addAction(ToolBarHelper::generateIcon("attachment_editor.svg"),
                           ViewWindow::tr("Attachments"));

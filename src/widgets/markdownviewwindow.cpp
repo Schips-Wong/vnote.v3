@@ -288,6 +288,7 @@ void MarkdownViewWindow::setupToolBar() {
   addAction(toolBar, ViewWindowToolBarHelper::TypeItalic);
   addAction(toolBar, ViewWindowToolBarHelper::TypeStrikethrough);
   addAction(toolBar, ViewWindowToolBarHelper::TypeMark);
+  addAction(toolBar, ViewWindowToolBarHelper::TypeSummary);
   addAction(toolBar, ViewWindowToolBarHelper::TypeUnorderedList);
   addAction(toolBar, ViewWindowToolBarHelper::TypeOrderedList);
   addAction(toolBar, ViewWindowToolBarHelper::TypeTodoList);
@@ -642,6 +643,10 @@ void MarkdownViewWindow::handleTypeAction(TypeAction p_action) {
 
   case TypeAction::Mark:
     m_editor->typeMark();
+    break;
+
+  case TypeAction::Summary:
+    m_editor->typeSummary();
     break;
 
   case TypeAction::UnorderedList:

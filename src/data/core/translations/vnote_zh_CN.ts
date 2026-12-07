@@ -6188,6 +6188,11 @@ Backup file last modified time: %2</source>
         <translation>标记</translation>
     </message>
     <message>
+        <location filename="../../../widgets/viewwindowtoolbarhelper.cpp" line="270"/>
+        <source>Summary</source>
+        <translation>摘要</translation>
+    </message>
+    <message>
         <location filename="../../../widgets/viewwindowtoolbarhelper.cpp" line="300"/>
         <source>Attachments</source>
         <translation>附件</translation>

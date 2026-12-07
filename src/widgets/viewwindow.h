@@ -159,7 +159,8 @@ protected:
     Link,
     Image,
     Table,
-    Mark
+    Mark,
+    Summary
   };
 
 protected slots:

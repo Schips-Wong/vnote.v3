@@ -50,6 +50,7 @@ public:
     TypeImage,
     TypeTable,
     TypeMark,
+    TypeSummary,
     Outline,
     AltPaste,
     FindAndReplace,

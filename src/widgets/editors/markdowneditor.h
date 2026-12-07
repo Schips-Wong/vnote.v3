@@ -86,6 +86,8 @@ public:
 
   void typeTable();
 
+  void typeSummary();
+
   const QVector<MarkdownEditor::Heading> &getHeadings() const;
   int getCurrentHeadingIndex() const;
 

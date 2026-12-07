@@ -279,6 +279,23 @@ void MarkdownEditor::typeImage() {
   }
 }
 
+void MarkdownEditor::typeSummary() {
+  enterInsertModeIfApplicable();
+
+  auto cursor = m_textEdit->textCursor();
+  cursor.beginEditBlock();
+
+  const QString prefix = QStringLiteral("<details>\n<summary>");
+  const QString text = prefix + QStringLiteral("</summary>\n\n</details>");
+  const int startPos = cursor.position();
+  cursor.insertText(text);
+  // Put the cursor inside the summary tag for inputting the summary text directly.
+  cursor.setPosition(startPos + prefix.size());
+
+  cursor.endEditBlock();
+  m_textEdit->setTextCursor(cursor);
+}
+
 void MarkdownEditor::typeTable() {
   TableInsertDialog dialog(tr("Insert Table"), this);
   if (dialog.exec() != QDialog::Accepted) {

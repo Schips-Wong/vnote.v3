@@ -391,7 +391,9 @@ QAction *ViewWindow::addAction(QToolBar *p_toolBar, ViewWindowToolBarHelper::Act
     Q_FALLTHROUGH();
   case ViewWindowToolBarHelper::TypeTable:
     Q_FALLTHROUGH();
-  case ViewWindowToolBarHelper::TypeMark: {
+  case ViewWindowToolBarHelper::TypeMark:
+    Q_FALLTHROUGH();
+  case ViewWindowToolBarHelper::TypeSummary: {
     act = ViewWindowToolBarHelper::addAction(p_toolBar, p_action);
     connect(this, &ViewWindow::modeChanged, this, [this, act]() {
       act->setEnabled(inModeCanInsert() && getBuffer() && !getBuffer()->isReadOnly());

@@ -35,6 +35,7 @@ public:
     TypeImage,
     TypeTable,
     TypeMark,
+    TypeSummary,
     // Ending TypeXXX.
     TypeMax,
 
