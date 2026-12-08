@@ -1,0 +1,113 @@
+name: Release-Windows
+
+# 打 tag（如 v3.20.1）时自动编译并发布 Release；
+# 也可以在 Actions 页面手动触发，只产出构建产物（填了 tag 则同时发布）。
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发布的 tag（例如 v3.20.1），留空则只构建不发布'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+env:
+  QT_VERSION: '6.10.3'
+  QT_ARCH: win64_msvc2022_64
+
+jobs:
+  build:
+    name: Windows x64 (Qt ${{ env.QT_VERSION }})
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # libs/vtextedit 和 libs/QHotkey 是子模块
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Resolve version and release tag
+        shell: pwsh
+        run: |
+          $tag = ''
+          if ('${{ github.ref_type }}' -eq 'tag') {
+            $tag = '${{ github.ref_name }}'
+          } elseif ('${{ inputs.tag }}') {
+            $tag = '${{ inputs.tag }}'
+          }
+
+          $ver = '3.20.1'
+          if ($tag) {
+            $ver = $tag -replace '^[vV]', ''
+            "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          }
+
+          "VNOTE_VER=$ver" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "VNOTE_VER=$ver RELEASE_TAG=$tag"
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v3
+        with:
+          version: ${{ env.QT_VERSION }}
+          target: desktop
+          arch: ${{ env.QT_ARCH }}
+          modules: 'qtwebengine qtwebchannel qtpositioning qtpdf qtimageformats qt5compat'
+          tools: 'tools_opensslv3_x64'
+          cache: 'true'
+
+      # 使用 Ninja 生成器，需要先把 MSVC 环境变量（cl.exe/link.exe）准备好
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DQT_DEFAULT_MAJOR_VERSION=6 `
+            -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
+
+      # pack 目标会依次完成：编译 -> windeployqt 收集 Qt 运行库 -> CPack 打包 ZIP
+      - name: Build and package
+        shell: pwsh
+        run: |
+          cmake --build build --target pack --parallel
+
+      - name: Collect package
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem build -Filter 'VNote-*.zip' | Select-Object -First 1
+          if (-not $zip) {
+            throw 'CPack did not produce a VNote-*.zip package'
+          }
+          $out = "VNote-$env:VNOTE_VER-win64.zip"
+          Copy-Item $zip.FullName $out -Force
+          Write-Host "Package: $out ($([math]::Round((Get-Item $out).Length / 1MB, 1)) MB)"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VNote-${{ env.VNOTE_VER }}-win64
+          path: VNote-${{ env.VNOTE_VER }}-win64.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: env.RELEASE_TAG != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: VNote ${{ env.VNOTE_VER }}
+          files: VNote-${{ env.VNOTE_VER }}-win64.zip
+          generate_release_notes: true
+          draft: false
