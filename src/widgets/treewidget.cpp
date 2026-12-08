@@ -500,7 +500,12 @@ void TreeWidget::paintStickyItem(QPainter *p_painter, const StickyItem &p_sticky
   if (item->childCount() > 0) {
     const QRect arrowRect(columnPos + p_sticky.m_indent - indentationWidth, rect.top(),
                           indentationWidth, rect.height());
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+    QStyleOptionViewItem option;
+    initViewItemOption(&option);
+#else
     QStyleOptionViewItem option = viewOptions();
+#endif
     option.rect = arrowRect;
     option.state = QStyle::State_Item | QStyle::State_Enabled | QStyle::State_Children
                    | (item->isExpanded() ? QStyle::State_Open : QStyle::State_None)
@@ -509,7 +514,12 @@ void TreeWidget::paintStickyItem(QPainter *p_painter, const StickyItem &p_sticky
   }
 
   // Item content, rendered by the item delegate for consistency.
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+  QStyleOptionViewItem option;
+  initViewItemOption(&option);
+#else
   QStyleOptionViewItem option = viewOptions();
+#endif
   option.rect = rect;
   option.rect.setLeft(columnPos + p_sticky.m_indent);
   option.showDecorationSelected = false;
